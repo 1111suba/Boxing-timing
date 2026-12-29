@@ -163,9 +163,15 @@ kbd { padding: 4px 6px; border: 1px solid rgba(255,255,255,.19); border-radius: 
 .footer-year { color: #686c60; }
 .footer-heart { color: var(--lime); }
 
-.result-overlay { position: fixed; z-index: 5; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(7,8,6,.76); backdrop-filter: blur(8px); }
-.result-overlay[hidden] { display: none; }
-.result-card { width: min(390px, 100%); padding: 30px; border: 1px solid rgba(216,251,98,.25); border-radius: 7px; background: #191b16; box-shadow: 0 22px 90px rgba(0,0,0,.5); }
+.start-overlay, .result-overlay { position: fixed; z-index: 5; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(7,8,6,.82); backdrop-filter: blur(8px); }
+.start-overlay[hidden], .result-overlay[hidden] { display: none; }
+.start-card, .result-card { width: min(390px, 100%); padding: 30px; border: 1px solid rgba(216,251,98,.25); border-radius: 7px; background: #191b16; box-shadow: 0 22px 90px rgba(0,0,0,.5); }
+.start-card h2 { margin: 11px 0 8px; font: 800 44px/.95 "Barlow Condensed", sans-serif; letter-spacing: .4px; }
+.start-card h2 span { color: var(--lime); }
+.start-card > p { color: #a5a89d; font-size: 12px; line-height: 1.5; }
+.start-controls { display: grid; gap: 8px; margin: 20px 0 22px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: rgba(255,255,255,.02); }
+.start-controls > div { display: flex; align-items: center; gap: 10px; color: #c9cbbd; font-size: 11px; }
+.start-card .start-button { width: 100%; }
 .result-card h2 { margin: 11px 0 8px; font-size: 48px; }
 .result-card > p { color: #a5a89d; font-size: 12px; }
 .result-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 23px 0; }

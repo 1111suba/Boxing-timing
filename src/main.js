@@ -13,6 +13,8 @@ const bestStreakDisplay = document.querySelector("#best-streak");
 const personalBestDisplay = document.querySelector("#personal-best");
 const lastHitDisplay = document.querySelector("#last-hit");
 const coachTip = document.querySelector("#coach-tip");
+const startOverlay = document.querySelector("#start-overlay");
+const startScreenButton = document.querySelector("#start-screen-button");
 const resultOverlay = document.querySelector("#result-overlay");
 
 const ROUND_LENGTH = 45_000;
@@ -97,6 +99,7 @@ function startRound() {
   state.fighterPose = 0;
   state.previousFrame = state.startedAt;
   state.elapsed = 0;
+  if (startOverlay) startOverlay.hidden = true;
   resultOverlay.hidden = true;
   startButton.hidden = true;
   punchButton.disabled = false;
@@ -369,6 +372,7 @@ function frame(now) {
 }
 
 startButton.addEventListener("click", startRound);
+if (startScreenButton) startScreenButton.addEventListener("click", startRound);
 againButton.addEventListener("click", startRound);
 punchButton.addEventListener("click", registerPunch);
 canvas.addEventListener("pointerdown", registerPunch);
