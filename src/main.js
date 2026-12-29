@@ -55,6 +55,7 @@ const state = {
   fighterPose: 0,
   blockUntil: 0,
   counterWindowUntil: 0,
+  impacts: [],
   previousFrame: 0,
   elapsed: 0,
 };
@@ -103,6 +104,7 @@ function startRound() {
   state.fighterPose = 0;
   state.blockUntil = 0;
   state.counterWindowUntil = 0;
+  state.impacts = [];
   state.previousFrame = state.startedAt;
   state.elapsed = 0;
   if (startOverlay) startOverlay.hidden = true;
@@ -201,6 +203,38 @@ function resolvePunch(now) {
   updateScoreboard();
 }
 
+function spawnImpact(x, y, color) {
+  state.impacts.push({ x, y, color, bornAt: performance.now() });
+}
+
+function drawImpacts(ctx, now) {
+  const duration = 260;
+  state.impacts = state.impacts.filter((item) => now - item.bornAt < duration);
+  for (const item of state.impacts) {
+    const t = (now - item.bornAt) / duration;
+    const alpha = 1 - t;
+    const radius = 12 + t * 44;
+    ctx.save();
+    ctx.translate(item.x, item.y);
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = item.color;
+    ctx.lineWidth = 3 * alpha + 1;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let i = 0; i < 6; i += 1) {
+      const angle = (Math.PI * 2 * i) / 6;
+      const inner = 8 + t * 18;
+      const outer = 20 + t * 48;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner);
+      ctx.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
 function registerPunch() {
   if (state.phase !== GAME_STATES.PLAYING) return;
   const now = performance.now();
@@ -216,6 +250,7 @@ function registerPunch() {
     state.lastResult = "COUNTER!";
     state.fighterPose = 1;
     state.feedbackUntil = now + 650;
+    spawnImpact(545, 290, "#d8fb62");
     timingMarker.classList.add("is-idle");
     timingLabel.textContent = "COUNTER LANDED";
     timingLabel.classList.remove("is-ready");
@@ -247,6 +282,7 @@ function registerBlock() {
       state.counterWindowUntil = now + 900;
       state.lastResult = "BLOCKED!";
       state.feedbackUntil = now + 900;
+      spawnImpact(435, 285, "#eefea6");
       timingMarker.classList.add("is-idle");
       timingLabel.textContent = "COUNTER NOW [SPACE]";
       timingLabel.classList.add("is-ready");
@@ -426,6 +462,7 @@ function drawArena(now) {
   }
   drawPlayer(ctx, 365, 398, 1.12, playerPose, now);
   drawOpponent(ctx, 610, 397, 1.1, opponentPose, now);
+  drawImpacts(ctx, now);
 
   if (state.lastResult && state.feedbackUntil > now) {
     const color = state.lastResult === "PERFECT" || state.lastResult === "GOOD" ? "#d8fb62" : "#ff786e";
