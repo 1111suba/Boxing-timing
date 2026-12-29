@@ -432,16 +432,22 @@ function drawArena(now) {
     background.addColorStop(.55, "#0d2238");
     background.addColorStop(1, "#07121e");
   } else {
-    background.addColorStop(0, "#252820");
-    background.addColorStop(.56, "#1d201a");
-    background.addColorStop(1, "#171914");
+    background.addColorStop(0, "#2a0e0a");
+    background.addColorStop(.52, "#3b170b");
+    background.addColorStop(1, "#180805");
   }
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, width, height);
 
-  const spot = ctx.createRadialGradient(width * .5, 100, 5, width * .5, 150, 480);
-  spot.addColorStop(0, "rgba(223,235,181,.105)");
-  spot.addColorStop(1, "rgba(223,235,181,0)");
+  const spot = ctx.createRadialGradient(width * .5, 110, 8, width * .5, 165, 500);
+  if (state.level === 2) {
+    spot.addColorStop(0, "rgba(255,112,48,.22)");
+    spot.addColorStop(0.55, "rgba(180,38,24,.10)");
+    spot.addColorStop(1, "rgba(180,38,24,0)");
+  } else {
+    spot.addColorStop(0, "rgba(110,180,255,.16)");
+    spot.addColorStop(1, "rgba(110,180,255,0)");
+  }
   ctx.fillStyle = spot;
   ctx.fillRect(0, 0, width, height);
 
@@ -465,7 +471,7 @@ function drawArena(now) {
   const isWinView = state.phase === GAME_STATES.WIN;
   const crowdTop = isWinView ? 195 : 235;
   const crowdHeight = isWinView ? 145 : 105;
-  ctx.fillStyle = state.level === 1 ? "#0a1726" : "#20221d";
+  ctx.fillStyle = state.level === 1 ? "#0a1726" : "#240d08";
   ctx.fillRect(0, crowdTop, width, crowdHeight);
   if (isWinView) {
     // Upper audience tier revealed and clapping after winning
