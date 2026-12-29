@@ -68,6 +68,8 @@ const state = {
   elapsed: 0,
 };
 
+let transitionTimer = null;
+
 function readPersonalBest() {
   try {
     const value = Number.parseInt(localStorage.getItem(STORAGE_KEY) ?? "0", 10);
@@ -113,6 +115,10 @@ function getCounterWindow() {
 }
 
 function startRound(level = state.level) {
+  if (transitionTimer) {
+    clearTimeout(transitionTimer);
+    transitionTimer = null;
+  }
   state.level = level;
   state.phase = GAME_STATES.PLAYING;
   state.startedAt = performance.now();
@@ -134,6 +140,7 @@ function startRound(level = state.level) {
   state.impacts = [];
   state.previousFrame = state.startedAt;
   state.elapsed = 0;
+  if (transitionOverlay) transitionOverlay.hidden = true;
   if (roundNumberDisplay) roundNumberDisplay.textContent = `LEVEL 0${state.level}`;
   if (startOverlay) startOverlay.hidden = true;
   resultOverlay.hidden = true;
@@ -574,9 +581,15 @@ function frame(now) {
 }
 
 function openChooseLevel() {
+  if (transitionTimer) {
+    clearTimeout(transitionTimer);
+    transitionTimer = null;
+  }
   state.phase = GAME_STATES.START;
   state.punchActive = false;
   state.counterWindowUntil = 0;
+  state.impacts = [];
+  if (transitionOverlay) transitionOverlay.hidden = true;
   resultOverlay.hidden = true;
   if (blockButton) blockButton.disabled = true;
   punchButton.disabled = true;
@@ -593,7 +606,8 @@ function goToNextLevel() {
   if (state.level === 1 && next === 2 && transitionOverlay) {
     resultOverlay.hidden = true;
     transitionOverlay.hidden = false;
-    setTimeout(() => {
+    transitionTimer = setTimeout(() => {
+      transitionTimer = null;
       transitionOverlay.hidden = true;
       startRound(2);
     }, 1500);
