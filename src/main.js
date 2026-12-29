@@ -150,9 +150,11 @@ function startRound(level = state.level) {
 
 function showResult(now) {
   const accuracy = state.attempts ? Math.round((state.hits / state.attempts) * 100) : 0;
-  const didWin = state.attempts > 0 && accuracy >= 50;
+  const requiredAccuracy = state.level === 2 ? 60 : 50;
+  const didWin = state.attempts > 0 && accuracy >= requiredAccuracy;
   state.phase = didWin ? GAME_STATES.WIN : GAME_STATES.LOSE;
   state.punchActive = false;
+  state.counterWindowUntil = 0;
   if (blockButton) blockButton.disabled = true;
   punchButton.disabled = true;
   timingMarker.classList.add("is-idle");
@@ -161,15 +163,15 @@ function showResult(now) {
 
   const eyebrow = resultOverlay.querySelector(".eyebrow");
   const title = document.querySelector("#result-title");
-  if (eyebrow) eyebrow.textContent = didWin ? "LEVEL COMPLETE" : "DEFEAT";
+  if (eyebrow) eyebrow.textContent = didWin ? `LEVEL 0${state.level} COMPLETE` : `LEVEL 0${state.level} DEFEAT`;
   if (title) title.textContent = didWin ? "YOU WIN." : "KNOCKED OUT.";
   document.querySelector("#final-score").textContent = formatScore(state.score);
   document.querySelector("#final-accuracy").textContent = `${accuracy}%`;
   document.querySelector("#result-summary").textContent = didWin
     ? state.score > personalBest
       ? "New personal best. You owned that round."
-      : "Sharp timing. You cleared the round."
-    : "Land at least 50% accuracy to win the round.";
+      : `Sharp timing. You cleared Level 0${state.level} (${requiredAccuracy}%+ accuracy).`
+    : `Land at least ${requiredAccuracy}% accuracy to win Level 0${state.level}.`;
 
   if (state.score > personalBest) {
     personalBest = state.score;
