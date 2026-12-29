@@ -678,12 +678,12 @@ punchButton.addEventListener("click", registerPunch);
 canvas.addEventListener("pointerdown", registerPunch);
 document.addEventListener("keydown", (event) => {
   if (event.repeat) return;
-  if (event.code === "KeyB") {
+  if (event.code === "KeyB" || event.code === "ArrowLeft" || event.code === "KeyA") {
     event.preventDefault();
     registerBlock();
     return;
   }
-  if (event.code !== "Space") return;
+  if (event.code !== "Space" && event.code !== "ArrowRight" && event.code !== "KeyD") return;
   if (event.target instanceof HTMLButtonElement) {
     if (event.target === punchButton) return;
     if (event.target === startButton && !startButton.hidden) return;

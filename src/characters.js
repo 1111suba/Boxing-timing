@@ -13,11 +13,13 @@ function drawPlayer(ctx, x, y, scale, pose, now) {
   ctx.translate(x, y);
   ctx.scale(scale, scale);
 
-  const idle = Math.sin(now / 210) * 2;
+  const idle = Math.sin(now / 190) * 3.5;
+  const sway = Math.sin(now / 380) * 3;
   const isPunching = pose === 1;
   const isBlocking = pose === 2;
 
   drawShadow(ctx, 56, 11);
+  ctx.translate(sway + (isPunching ? 12 : 0), 0);
 
   // Legs
   ctx.strokeStyle = "#c9cbbd";
@@ -115,11 +117,12 @@ function drawOpponent(ctx, x, y, scale, pose, now) {
   ctx.translate(x, y);
   ctx.scale(scale, scale);
 
-  const idle = Math.sin(now / 210 + 1.6) * 2;
+  const idle = Math.sin(now / 190 + 1.6) * 3.5;
+  const sway = Math.sin(now / 380 + 1.6) * 3;
   const isPrep = pose === 1;
   const isPunching = pose === 2;
   const isRecover = pose === 3;
-  const leanX = isPrep ? 12 : isPunching ? -10 : isRecover ? -4 : 0;
+  const leanX = sway + (isPrep ? 12 : isPunching ? -14 : isRecover ? -4 : 0);
 
   drawShadow(ctx, 60, 11);
   ctx.translate(leanX, 0);
