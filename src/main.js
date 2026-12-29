@@ -240,85 +240,6 @@ function roundedRect(ctx, x, y, width, height, radius) {
   ctx.roundRect(x, y, width, height, radius);
 }
 
-function drawFighter(ctx, x, y, scale, isPlayer, pose, now) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(scale, scale);
-  const idle = Math.sin(now / 210 + (isPlayer ? 0 : 1.6)) * 2;
-  const glove = isPlayer ? "#d8fb62" : "#ff5d52";
-  const suit = isPlayer ? "#d6d8ca" : "#343831";
-  const punch = pose === (isPlayer ? 1 : 2);
-
-  ctx.fillStyle = "rgba(0,0,0,.24)";
-  ctx.beginPath();
-  ctx.ellipse(0, 1, 57, 11, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.strokeStyle = isPlayer ? "#c9cbbd" : "#54584e";
-  ctx.lineWidth = 13;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(-12, -68 + idle);
-  ctx.lineTo(-17, -22);
-  ctx.lineTo(-22, 0);
-  ctx.moveTo(12, -68 + idle);
-  ctx.lineTo(18, -23);
-  ctx.lineTo(23, 0);
-  ctx.stroke();
-
-  ctx.fillStyle = isPlayer ? "#34372f" : "#22241f";
-  ctx.fillRect(-34, -31, 68, 12);
-  ctx.fillStyle = isPlayer ? "#d8fb62" : "#ff5d52";
-  ctx.fillRect(-34, -30, 68, 4);
-
-  ctx.fillStyle = suit;
-  ctx.beginPath();
-  ctx.moveTo(-29, -99 + idle);
-  ctx.lineTo(29, -99 + idle);
-  ctx.lineTo(35, -34);
-  ctx.lineTo(-35, -34);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = isPlayer ? "#aeb0a2" : "#4b4f45";
-  ctx.fillRect(-7, -97 + idle, 14, 36);
-
-  ctx.strokeStyle = isPlayer ? "#bfc1b4" : "#4a4e44";
-  ctx.lineWidth = 12;
-  ctx.beginPath();
-  ctx.moveTo(-25, -90 + idle);
-  ctx.lineTo(-43, -72 + idle);
-  ctx.lineTo(-35, -53);
-  ctx.moveTo(25, -90 + idle);
-  ctx.lineTo(44, punch ? -91 : -71 + idle);
-  ctx.lineTo(34, punch ? -93 : -53);
-  ctx.stroke();
-
-  ctx.fillStyle = glove;
-  ctx.beginPath();
-  ctx.arc(-35, -54, 12, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(punch ? 61 : 34, punch ? -96 : -54, 13, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = isPlayer ? "#b98d6d" : "#916e59";
-  ctx.beginPath();
-  ctx.arc(0, -115 + idle, 22, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = isPlayer ? "#22251e" : "#292b26";
-  ctx.beginPath();
-  ctx.arc(0, -122 + idle, 22, Math.PI, Math.PI * 2);
-  ctx.lineTo(20, -114 + idle);
-  ctx.lineTo(-20, -114 + idle);
-  ctx.fill();
-  ctx.fillStyle = "#201f1a";
-  ctx.beginPath();
-  ctx.arc(isPlayer ? 7 : -7, -115 + idle, 2, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.restore();
-}
-
 function drawArena(now) {
   const ctx = context;
   const width = canvas.width;
@@ -384,10 +305,10 @@ function drawArena(now) {
   ctx.fillStyle = "#ff5d52";
   ctx.fillRect(879, ringTop - 7, 11, 86);
 
-  const playerPose = state.fighterPose === 1 ? 1 : state.fighterPose === -1 ? 0 : 0;
+  const playerPose = state.fighterPose === 1 ? 1 : 0;
   const opponentPose = state.punchActive ? 2 : state.fighterPose === -1 ? 2 : 0;
-  drawFighter(ctx, 365, 398, 1.12, true, playerPose, now);
-  drawFighter(ctx, 610, 397, 1.1, false, opponentPose, now);
+  drawPlayer(ctx, 365, 398, 1.12, playerPose, now);
+  drawOpponent(ctx, 610, 397, 1.1, opponentPose, now);
 
   if (state.lastResult && state.feedbackUntil > now) {
     const color = state.lastResult === "PERFECT" || state.lastResult === "GOOD" ? "#d8fb62" : "#ff786e";
