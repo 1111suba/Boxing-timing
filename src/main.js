@@ -456,11 +456,28 @@ function drawArena(now) {
     ctx.fill();
   }
 
+  const isWinView = state.phase === GAME_STATES.WIN;
+  const crowdTop = isWinView ? 195 : 235;
+  const crowdHeight = isWinView ? 145 : 105;
   ctx.fillStyle = "#20221d";
-  ctx.fillRect(0, 235, width, 105);
+  ctx.fillRect(0, crowdTop, width, crowdHeight);
+  if (isWinView) {
+    // Upper audience tier revealed after winning
+    for (let i = 0; i < 32; i += 1) {
+      const x = 14 + i * 31;
+      const cheer = Math.abs(Math.sin(now / 180 + i * 0.7)) * 6;
+      const headY = crowdTop + 14 + Math.sin(i * 2.1) * 5 - cheer;
+      ctx.fillStyle = `rgba(18,20,16,${.68 + Math.sin(i) * .1})`;
+      ctx.beginPath();
+      ctx.arc(x, headY, 6 + (i % 2), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(x - 9, headY + 6, 18, 36);
+    }
+  }
   for (let i = 0; i < 30; i += 1) {
     const x = 12 + i * 33;
-    const headY = 245 + Math.sin(i * 3) * 8;
+    const cheer = isWinView ? Math.abs(Math.sin(now / 160 + i)) * 7 : 0;
+    const headY = 245 + Math.sin(i * 3) * 8 - cheer;
     ctx.fillStyle = `rgba(11,12,10,${.55 + Math.cos(i) * .12})`;
     ctx.beginPath();
     ctx.arc(x, headY, 7 + (i % 3), 0, Math.PI * 2);
