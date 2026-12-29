@@ -1,6 +1,7 @@
 const canvas = document.querySelector("#arena");
 const context = canvas.getContext("2d");
 const startButton = document.querySelector("#start-button");
+const blockButton = document.querySelector("#block-button");
 const punchButton = document.querySelector("#punch-button");
 const againButton = document.querySelector("#again-button");
 const timerDisplay = document.querySelector("#timer");
@@ -19,6 +20,7 @@ const resultOverlay = document.querySelector("#result-overlay");
 
 const ROUND_LENGTH = 45_000;
 const PUNCH_TRAVEL = 1_200;
+const PUNCH_COOLDOWN = 1_050;
 const PERFECT_WINDOW = 75;
 const GOOD_WINDOW = 180;
 const STORAGE_KEY = "ringtime-personal-best";
@@ -51,6 +53,7 @@ const state = {
   lastResult: "",
   feedbackUntil: 0,
   fighterPose: 0,
+  blockUntil: 0,
   previousFrame: 0,
   elapsed: 0,
 };
@@ -97,11 +100,13 @@ function startRound() {
   state.lastResult = "";
   state.feedbackUntil = 0;
   state.fighterPose = 0;
+  state.blockUntil = 0;
   state.previousFrame = state.startedAt;
   state.elapsed = 0;
   if (startOverlay) startOverlay.hidden = true;
   resultOverlay.hidden = true;
   startButton.hidden = true;
+  if (blockButton) blockButton.disabled = false;
   punchButton.disabled = false;
   punchButton.focus({ preventScroll: true });
   timingLabel.textContent = "WATCH THEIR SHOULDERS";
@@ -118,6 +123,7 @@ function showResult(now) {
   const didWin = state.attempts > 0 && accuracy >= 50;
   state.phase = didWin ? GAME_STATES.WIN : GAME_STATES.LOSE;
   state.punchActive = false;
+  if (blockButton) blockButton.disabled = true;
   punchButton.disabled = true;
   timingMarker.classList.add("is-idle");
   timingLabel.textContent = didWin ? "LEVEL COMPLETE" : "ROUND LOST";
@@ -156,7 +162,7 @@ function resolvePunch(now) {
   const distance = Math.abs(difference);
   state.attempts += 1;
   state.punchActive = false;
-  state.nextPunchAt = now + 850 + Math.random() * 450;
+  state.nextPunchAt = now + PUNCH_COOLDOWN;
   timingMarker.classList.add("is-idle");
 
   if (distance <= PERFECT_WINDOW) {
@@ -198,6 +204,34 @@ function registerPunch() {
   resolvePunch(performance.now());
 }
 
+function registerBlock() {
+  if (state.phase !== GAME_STATES.PLAYING) return;
+  const now = performance.now();
+  state.blockUntil = now + 500;
+  state.fighterPose = 2;
+  if (state.punchActive) {
+    state.attempts += 1;
+    state.hits += 1;
+    state.streak += 1;
+    state.bestStreak = Math.max(state.bestStreak, state.streak);
+    state.score += 25;
+    state.punchActive = false;
+    state.nextPunchAt = now + PUNCH_COOLDOWN;
+    state.lastResult = "BLOCKED";
+    state.feedbackUntil = now + 550;
+    timingMarker.classList.add("is-idle");
+    timingLabel.textContent = "BLOCKED — RESET";
+    timingLabel.classList.remove("is-ready");
+    lastHitDisplay.textContent = "BLOCKED +25";
+    coachTip.textContent = "Solid guard. Watch for a counter opening next.";
+    setStatus("BLOCKED");
+    updateScoreboard();
+  } else {
+    state.feedbackUntil = now + 350;
+    setStatus("GUARD UP");
+  }
+}
+
 function updateGame(now) {
   if (state.phase !== GAME_STATES.PLAYING) return;
   state.elapsed = now - state.startedAt;
@@ -229,7 +263,7 @@ function updateGame(now) {
       state.attempts += 1;
       state.streak = 0;
       state.punchActive = false;
-      state.nextPunchAt = now + 850 + Math.random() * 450;
+      state.nextPunchAt = now + PUNCH_COOLDOWN;
       state.fighterPose = -1;
       state.lastResult = "MISSED";
       state.feedbackUntil = now + 650;
@@ -324,8 +358,14 @@ function drawArena(now) {
   ctx.fillStyle = "#ff5d52";
   ctx.fillRect(879, ringTop - 7, 11, 86);
 
-  const playerPose = state.fighterPose === 1 ? 1 : 0;
-  const opponentPose = state.punchActive ? 2 : state.fighterPose === -1 ? 2 : 0;
+  const playerPose = state.fighterPose === 1 ? 1 : state.blockUntil > now ? 2 : 0;
+  let opponentPose = 0;
+  if (state.punchActive) {
+    const progress = Math.min(1, Math.max(0, (now - (state.targetAt - PUNCH_TRAVEL * 0.72)) / PUNCH_TRAVEL));
+    opponentPose = progress < 0.62 ? 1 : progress < 0.85 ? 2 : 3;
+  } else if (state.feedbackUntil > now) {
+    opponentPose = 3;
+  }
   drawPlayer(ctx, 365, 398, 1.12, playerPose, now);
   drawOpponent(ctx, 610, 397, 1.1, opponentPose, now);
 
@@ -374,10 +414,17 @@ function frame(now) {
 startButton.addEventListener("click", startRound);
 if (startScreenButton) startScreenButton.addEventListener("click", startRound);
 againButton.addEventListener("click", startRound);
+if (blockButton) blockButton.addEventListener("click", registerBlock);
 punchButton.addEventListener("click", registerPunch);
 canvas.addEventListener("pointerdown", registerPunch);
 document.addEventListener("keydown", (event) => {
-  if (event.code !== "Space" || event.repeat) return;
+  if (event.repeat) return;
+  if (event.code === "KeyB") {
+    event.preventDefault();
+    registerBlock();
+    return;
+  }
+  if (event.code !== "Space") return;
   if (event.target instanceof HTMLButtonElement) {
     if (event.target === punchButton) return;
     if (event.target === startButton && !startButton.hidden) return;

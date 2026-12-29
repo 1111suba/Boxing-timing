@@ -63,9 +63,13 @@
               <div class="timing-scale" aria-hidden="true"><span>EARLY</span><span>PERFECT</span><span>LATE</span></div>
             </div>
             <div class="arena-actions">
+              <button class="punch-button" id="block-button" type="button" disabled>
+                <span>BLOCK</span>
+                <kbd>B</kbd>
+              </button>
               <button class="punch-button" id="punch-button" type="button" disabled>
                 <span class="punch-icon" aria-hidden="true">✳</span>
-                <span>PUNCH</span>
+                <span>COUNTER</span>
                 <kbd>SPACE</kbd>
               </button>
               <button class="start-button" id="start-button" type="button">
@@ -143,8 +147,9 @@
         <h2 id="start-title">BOXING <span>TIMING</span></h2>
         <p>Watch your opponent telegraph each punch and counter right as the marker hits the green zone.</p>
         <div class="start-controls">
-          <div><kbd>SPACE</kbd><span>Counter punch</span></div>
-          <div><kbd>CLICK</kbd><span>Tap arena or Punch button</span></div>
+          <div><kbd>SPACE</kbd><span>Counter punch (hit the green zone)</span></div>
+          <div><kbd>B</kbd><span>Block incoming punch</span></div>
+          <div><kbd>CLICK</kbd><span>Tap arena or action buttons</span></div>
         </div>
         <button class="start-button" id="start-screen-button" type="button">
           <span>START LEVEL 1</span><span aria-hidden="true">→</span>

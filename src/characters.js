@@ -15,6 +15,7 @@ function drawPlayer(ctx, x, y, scale, pose, now) {
 
   const idle = Math.sin(now / 210) * 2;
   const isPunching = pose === 1;
+  const isBlocking = pose === 2;
 
   drawShadow(ctx, 56, 11);
 
@@ -62,25 +63,25 @@ function drawPlayer(ctx, x, y, scale, pose, now) {
   ctx.beginPath();
   // Rear guard arm
   ctx.moveTo(-24, -90 + idle);
-  ctx.lineTo(-42, -72 + idle);
-  ctx.lineTo(-34, -54);
+  ctx.lineTo(isBlocking ? -14 : -42, isBlocking ? -96 + idle : -72 + idle);
+  ctx.lineTo(isBlocking ? 10 : -34, isBlocking ? -108 + idle : -54);
   // Lead punching arm
   ctx.moveTo(24, -90 + idle);
-  ctx.lineTo(isPunching ? 46 : 43, isPunching ? -92 : -71 + idle);
-  ctx.lineTo(isPunching ? 60 : 34, isPunching ? -95 : -54);
+  ctx.lineTo(isBlocking ? 32 : isPunching ? 46 : 43, isBlocking ? -94 + idle : isPunching ? -92 : -71 + idle);
+  ctx.lineTo(isBlocking ? 22 : isPunching ? 60 : 34, isBlocking ? -110 + idle : isPunching ? -95 : -54);
   ctx.stroke();
 
   // Gloves (lime with subtle highlight)
   ctx.fillStyle = "#d8fb62";
   ctx.beginPath();
-  ctx.arc(-34, -54, 12, 0, Math.PI * 2);
+  ctx.arc(isBlocking ? 10 : -34, isBlocking ? -108 + idle : -54, 12, 0, Math.PI * 2);
   ctx.fill();
   ctx.beginPath();
-  ctx.arc(isPunching ? 64 : 34, isPunching ? -96 : -54, 13, 0, Math.PI * 2);
+  ctx.arc(isBlocking ? 24 : isPunching ? 64 : 34, isBlocking ? -110 + idle : isPunching ? -96 : -54, 13, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = "#eefea6";
   ctx.beginPath();
-  ctx.arc(isPunching ? 67 : 37, isPunching ? -99 : -57, 4, 0, Math.PI * 2);
+  ctx.arc(isBlocking ? 27 : isPunching ? 67 : 37, isBlocking ? -113 + idle : isPunching ? -99 : -57, 4, 0, Math.PI * 2);
   ctx.fill();
 
   // Head
@@ -115,9 +116,13 @@ function drawOpponent(ctx, x, y, scale, pose, now) {
   ctx.scale(scale, scale);
 
   const idle = Math.sin(now / 210 + 1.6) * 2;
+  const isPrep = pose === 1;
   const isPunching = pose === 2;
+  const isRecover = pose === 3;
+  const leanX = isPrep ? 12 : isPunching ? -10 : isRecover ? -4 : 0;
 
   drawShadow(ctx, 60, 11);
+  ctx.translate(leanX, 0);
 
   // Legs
   ctx.strokeStyle = "#54584e";
@@ -162,26 +167,39 @@ function drawOpponent(ctx, x, y, scale, pose, now) {
   ctx.lineWidth = 13;
   ctx.beginPath();
   // Lead arm (left side, throws punch toward player)
+  const leadElbowX = isPrep ? -22 : isPunching ? -48 : isRecover ? -34 : -45;
+  const leadElbowY = isPrep ? -82 + idle : isPunching ? -92 : isRecover ? -62 + idle : -72 + idle;
+  const leadHandX = isPrep ? -10 : isPunching ? -64 : isRecover ? -26 : -35;
+  const leadHandY = isPrep ? -96 + idle : isPunching ? -95 : isRecover ? -46 + idle : -54;
   ctx.moveTo(-29, -91 + idle);
-  ctx.lineTo(isPunching ? -48 : -45, isPunching ? -92 : -72 + idle);
-  ctx.lineTo(isPunching ? -64 : -35, isPunching ? -95 : -54);
+  ctx.lineTo(leadElbowX, leadElbowY);
+  ctx.lineTo(leadHandX, leadHandY);
   // Rear guard arm
   ctx.moveTo(29, -91 + idle);
   ctx.lineTo(46, -72 + idle);
   ctx.lineTo(36, -54);
   ctx.stroke();
 
+  // Telegraph glow ring during preparation phase
+  if (isPrep) {
+    ctx.strokeStyle = "rgba(255, 93, 82, 0.55)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(leadHandX, leadHandY, 20 + Math.sin(now / 80) * 3, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
   // Gloves (red with subtle highlight)
   ctx.fillStyle = "#ff5d52";
   ctx.beginPath();
-  ctx.arc(isPunching ? -66 : -35, isPunching ? -96 : -54, 13.5, 0, Math.PI * 2);
+  ctx.arc(leadHandX, leadHandY, 13.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.beginPath();
   ctx.arc(36, -54, 12.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = "#ff9a93";
   ctx.beginPath();
-  ctx.arc(isPunching ? -69 : -38, isPunching ? -99 : -57, 4, 0, Math.PI * 2);
+  ctx.arc(leadHandX - 3, leadHandY - 3, 4, 0, Math.PI * 2);
   ctx.fill();
 
   // Head
