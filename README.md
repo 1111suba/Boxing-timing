@@ -16,8 +16,10 @@ Then visit `http://localhost:8000`.
 
 The same controls are used throughout both levels:
 
-- **`B`** (or **Block** button) — Raise your guard and perform a timed block when the opponent attacks.
-- **`SPACE`** (or **Counter** button / click arena) — Throw a counter punch after a successful block during the opponent's recovery window.
+- **`B` / `A` / `←`** (or **Block** button) — Raise your guard and perform a timed block (`+25` pts, opens counter window).
+- **`S` / `↓`** — **Slip** / dodge an incoming punch (`+40` pts, opens counter window).
+- **`SPACE` / `D` / `→`** (or **Counter** button / click arena) — **Normal Counter Attack** (`+100` pts + streak bonus) during the opponent's recovery window.
+- **`H` / `E`** — **Heavy Counter Attack** (`+175` pts + streak bonus) during the opponent's recovery window.
 
 ## How to play
 

@@ -666,11 +666,89 @@ if (chooseLevelButton) chooseLevelButton.addEventListener("click", openChooseLev
 if (blockButton) blockButton.addEventListener("click", registerBlock);
 punchButton.addEventListener("click", registerPunch);
 canvas.addEventListener("pointerdown", registerPunch);
+function registerHeavyAttack() {
+  if (state.phase !== GAME_STATES.PLAYING) return;
+  const now = performance.now();
+  if (now <= state.counterWindowUntil) {
+    state.counterWindowUntil = 0;
+    state.attempts += 1;
+    state.hits += 1;
+    state.perfectHits += 1;
+    state.streak += 1;
+    state.bestStreak = Math.max(state.bestStreak, state.streak);
+    const points = 175 + Math.min(state.streak - 1, 10) * 15;
+    state.score += points;
+    state.nextPunchAt = now + getPunchCooldown();
+    state.lastResult = "HEAVY HIT!";
+    state.fighterPose = 1;
+    state.feedbackUntil = now + 750;
+    spawnImpact(545, 286, "#ff9f43");
+    timingMarker.classList.add("is-idle");
+    timingLabel.textContent = "HEAVY COUNTER LANDED";
+    timingLabel.classList.remove("is-ready");
+    lastHitDisplay.textContent = `HEAVY +${points}`;
+    coachTip.textContent = "Devastating heavy shot! Stay sharp for the next attack.";
+    setStatus("HEAVY HIT!");
+    updateScoreboard();
+  } else {
+    state.lastResult = "BLOCK/SLIP FIRST";
+    state.feedbackUntil = now + 450;
+    setStatus("BLOCK [B] OR SLIP [S] FIRST");
+  }
+}
+
+function registerSlip() {
+  if (state.phase !== GAME_STATES.PLAYING) return;
+  const now = performance.now();
+  state.blockUntil = now + 420;
+  state.fighterPose = 2;
+  if (state.punchActive) {
+    const distance = Math.abs(now - state.targetAt);
+    if (distance <= getBlockWindow()) {
+      state.attempts += 1;
+      state.hits += 1;
+      state.streak += 1;
+      state.bestStreak = Math.max(state.bestStreak, state.streak);
+      state.score += 40;
+      state.punchActive = false;
+      state.counterWindowUntil = now + getCounterWindow();
+      state.lastResult = "SLIPPED!";
+      state.feedbackUntil = now + getCounterWindow();
+      spawnImpact(420, 290, "#62e6ff");
+      timingMarker.classList.add("is-idle");
+      timingLabel.textContent = "COUNTER [SPACE] / HEAVY [H]";
+      timingLabel.classList.add("is-ready");
+      lastHitDisplay.textContent = "SLIPPED +40";
+      coachTip.textContent = "Clean slip! Strike back with SPACE or Heavy H.";
+      setStatus("SLIPPED — COUNTER!");
+      updateScoreboard();
+    } else {
+      state.lastResult = "TOO EARLY";
+      state.feedbackUntil = now + 450;
+      setStatus("SLIP AS STRIKE ARRIVES");
+    }
+  } else {
+    state.lastResult = "SLIP";
+    state.feedbackUntil = now + 300;
+    setStatus("SLIPPED");
+  }
+}
+
 document.addEventListener("keydown", (event) => {
   if (event.repeat) return;
   if (event.code === "KeyB" || event.code === "ArrowLeft" || event.code === "KeyA") {
     event.preventDefault();
     registerBlock();
+    return;
+  }
+  if (event.code === "KeyS" || event.code === "ArrowDown") {
+    event.preventDefault();
+    registerSlip();
+    return;
+  }
+  if (event.code === "KeyH" || event.code === "KeyE") {
+    event.preventDefault();
+    registerHeavyAttack();
     return;
   }
   if (event.code !== "Space" && event.code !== "ArrowRight" && event.code !== "KeyD") return;
