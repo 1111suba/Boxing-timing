@@ -28,8 +28,15 @@ const tips = [
   "Breathe, focus, and trust your instincts.",
 ];
 
+const GAME_STATES = {
+  START: "start",
+  PLAYING: "playing",
+  WIN: "win",
+  LOSE: "lose",
+};
+
 const state = {
-  active: false,
+  phase: GAME_STATES.START,
   startedAt: 0,
   nextPunchAt: 0,
   targetAt: 0,
@@ -75,7 +82,7 @@ function updateScoreboard() {
 }
 
 function startRound() {
-  state.active = true;
+  state.phase = GAME_STATES.PLAYING;
   state.startedAt = performance.now();
   state.nextPunchAt = state.startedAt + 1_350;
   state.targetAt = 0;
@@ -104,17 +111,26 @@ function startRound() {
 }
 
 function showResult(now) {
-  state.active = false;
+  const accuracy = state.attempts ? Math.round((state.hits / state.attempts) * 100) : 0;
+  const didWin = state.attempts > 0 && accuracy >= 50;
+  state.phase = didWin ? GAME_STATES.WIN : GAME_STATES.LOSE;
   state.punchActive = false;
   punchButton.disabled = true;
   timingMarker.classList.add("is-idle");
-  timingLabel.textContent = "ROUND COMPLETE";
-  setStatus("TIME");
-  const accuracy = state.attempts ? Math.round((state.hits / state.attempts) * 100) : 0;
+  timingLabel.textContent = didWin ? "LEVEL COMPLETE" : "ROUND LOST";
+  setStatus(didWin ? "VICTORY" : "DEFEAT");
+
+  const eyebrow = resultOverlay.querySelector(".eyebrow");
+  const title = document.querySelector("#result-title");
+  if (eyebrow) eyebrow.textContent = didWin ? "LEVEL COMPLETE" : "DEFEAT";
+  if (title) title.textContent = didWin ? "YOU WIN." : "KNOCKED OUT.";
   document.querySelector("#final-score").textContent = formatScore(state.score);
   document.querySelector("#final-accuracy").textContent = `${accuracy}%`;
-  document.querySelector("#result-summary").textContent =
-    state.score > personalBest ? "New personal best. You owned that round." : "You showed up and went the distance.";
+  document.querySelector("#result-summary").textContent = didWin
+    ? state.score > personalBest
+      ? "New personal best. You owned that round."
+      : "Sharp timing. You cleared the round."
+    : "Land at least 50% accuracy to win the round.";
 
   if (state.score > personalBest) {
     personalBest = state.score;
@@ -175,12 +191,12 @@ function resolvePunch(now) {
 }
 
 function registerPunch() {
-  if (!state.active || !state.punchActive) return;
+  if (state.phase !== GAME_STATES.PLAYING || !state.punchActive) return;
   resolvePunch(performance.now());
 }
 
 function updateGame(now) {
-  if (!state.active) return;
+  if (state.phase !== GAME_STATES.PLAYING) return;
   state.elapsed = now - state.startedAt;
   const remaining = Math.max(0, ROUND_LENGTH - state.elapsed);
   const seconds = Math.ceil(remaining / 1000);
@@ -320,7 +336,7 @@ function drawArena(now) {
     ctx.globalAlpha = 1;
   }
 
-  if (!state.active && resultOverlay.hidden) {
+  if (state.phase === GAME_STATES.START) {
     ctx.fillStyle = "rgba(11,12,10,.44)";
     ctx.fillRect(0, 0, width, height);
     ctx.textAlign = "center";
@@ -332,6 +348,12 @@ function drawArena(now) {
     ctx.font = "500 11px 'DM Sans', sans-serif";
     ctx.letterSpacing = "1px";
     ctx.fillText("READ THE CUE. TIME YOUR COUNTER.", width / 2, 124);
+  } else if (state.phase === GAME_STATES.WIN) {
+    ctx.fillStyle = "rgba(216,251,98,.08)";
+    ctx.fillRect(0, 0, width, height);
+  } else if (state.phase === GAME_STATES.LOSE) {
+    ctx.fillStyle = "rgba(255,93,82,.09)";
+    ctx.fillRect(0, 0, width, height);
   }
 }
 
@@ -340,7 +362,7 @@ function frame(now) {
   state.previousFrame = now;
   updateGame(now);
   drawArena(now);
-  if (state.active) {
+  if (state.phase === GAME_STATES.PLAYING) {
     state.elapsed += delta;
   }
   requestAnimationFrame(frame);
