@@ -3,7 +3,10 @@ const context = canvas.getContext("2d");
 const startButton = document.querySelector("#start-button");
 const blockButton = document.querySelector("#block-button");
 const punchButton = document.querySelector("#punch-button");
-const againButton = document.querySelector("#again-button");
+const nextLevelButton = document.querySelector("#next-level-button");
+const rematchButton = document.querySelector("#rematch-button");
+const chooseLevelButton = document.querySelector("#choose-level-button");
+const roundNumberDisplay = document.querySelector("#round-number");
 const timerDisplay = document.querySelector("#timer");
 const statusDisplay = document.querySelector("#fight-status");
 const timingLabel = document.querySelector("#timing-label");
@@ -41,6 +44,7 @@ const GAME_STATES = {
 
 const state = {
   phase: GAME_STATES.START,
+  level: 1,
   startedAt: 0,
   nextPunchAt: 0,
   targetAt: 0,
@@ -88,7 +92,16 @@ function updateScoreboard() {
   personalBestDisplay.textContent = formatScore(personalBest);
 }
 
-function startRound() {
+function getPunchTravel() {
+  return state.level === 2 ? 980 : PUNCH_TRAVEL;
+}
+
+function getPunchCooldown() {
+  return state.level === 2 ? 850 : PUNCH_COOLDOWN;
+}
+
+function startRound(level = state.level) {
+  state.level = level;
   state.phase = GAME_STATES.PLAYING;
   state.startedAt = performance.now();
   state.nextPunchAt = state.startedAt + 1_350;
@@ -107,6 +120,7 @@ function startRound() {
   state.impacts = [];
   state.previousFrame = state.startedAt;
   state.elapsed = 0;
+  if (roundNumberDisplay) roundNumberDisplay.textContent = `LEVEL 0${state.level}`;
   if (startOverlay) startOverlay.hidden = true;
   resultOverlay.hidden = true;
   startButton.hidden = true;
@@ -157,7 +171,10 @@ function showResult(now) {
 
   updateScoreboard();
   resultOverlay.hidden = false;
-  againButton.focus();
+  if (nextLevelButton) {
+    nextLevelButton.disabled = state.level >= 2 && !didWin;
+    nextLevelButton.focus();
+  }
   state.feedbackUntil = now;
 }
 
@@ -506,9 +523,26 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-startButton.addEventListener("click", startRound);
-if (startScreenButton) startScreenButton.addEventListener("click", startRound);
-againButton.addEventListener("click", startRound);
+function openChooseLevel() {
+  state.phase = GAME_STATES.START;
+  state.punchActive = false;
+  state.counterWindowUntil = 0;
+  resultOverlay.hidden = true;
+  if (blockButton) blockButton.disabled = true;
+  punchButton.disabled = true;
+  startButton.hidden = false;
+  if (startOverlay) {
+    startOverlay.hidden = false;
+    if (startScreenButton) startScreenButton.focus();
+  }
+  setStatus("CHOOSE LEVEL");
+}
+
+startButton.addEventListener("click", () => startRound(1));
+if (startScreenButton) startScreenButton.addEventListener("click", () => startRound(1));
+if (nextLevelButton) nextLevelButton.addEventListener("click", () => startRound(Math.min(2, state.level + 1)));
+if (rematchButton) rematchButton.addEventListener("click", () => startRound(state.level));
+if (chooseLevelButton) chooseLevelButton.addEventListener("click", openChooseLevel);
 if (blockButton) blockButton.addEventListener("click", registerBlock);
 punchButton.addEventListener("click", registerPunch);
 canvas.addEventListener("pointerdown", registerPunch);
@@ -523,7 +557,7 @@ document.addEventListener("keydown", (event) => {
   if (event.target instanceof HTMLButtonElement) {
     if (event.target === punchButton) return;
     if (event.target === startButton && !startButton.hidden) return;
-    if (event.target === againButton && !resultOverlay.hidden) return;
+    if (event.target === nextLevelButton && !resultOverlay.hidden) return;
   }
   event.preventDefault();
   registerPunch();
