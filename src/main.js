@@ -19,6 +19,7 @@ const lastHitDisplay = document.querySelector("#last-hit");
 const coachTip = document.querySelector("#coach-tip");
 const startOverlay = document.querySelector("#start-overlay");
 const startScreenButton = document.querySelector("#start-screen-button");
+const startLevel2Button = document.querySelector("#start-level2-button");
 const resultOverlay = document.querySelector("#result-overlay");
 
 const ROUND_LENGTH = 45_000;
@@ -450,24 +451,25 @@ function drawArena(now) {
     ctx.fillRect(x - 10, headY + 7, 20, 42);
   }
 
-  const ringTop = 235;
+  const ringTop = 235 + (state.level === 2 ? Math.sin(now / 650) * 10 : 0);
+  const ropeShiftX = state.level === 2 ? Math.sin(now / 900) * 28 : 0;
   ctx.fillStyle = "#b8baac";
-  ctx.fillRect(70, ringTop, 820, 4);
+  ctx.fillRect(70 + ropeShiftX, ringTop, 820 - ropeShiftX * 0.5, 4);
   ctx.fillStyle = "#777b6e";
-  ctx.fillRect(70, ringTop + 20, 820, 3);
+  ctx.fillRect(70 + ropeShiftX, ringTop + 20, 820 - ropeShiftX * 0.5, 3);
   ctx.fillStyle = "#d7d8cb";
-  ctx.fillRect(70, ringTop + 42, 820, 3);
+  ctx.fillRect(70 + ropeShiftX, ringTop + 42, 820 - ropeShiftX * 0.5, 3);
   ctx.fillStyle = "#aaaD9f";
-  ctx.fillRect(70, ringTop + 63, 820, 4);
+  ctx.fillRect(70 + ropeShiftX, ringTop + 63, 820 - ropeShiftX * 0.5, 4);
   ctx.fillStyle = "rgba(220,223,205,.08)";
-  ctx.fillRect(70, ringTop + 4, 820, 16);
-  ctx.fillRect(70, ringTop + 23, 820, 19);
-  ctx.fillRect(70, ringTop + 45, 820, 18);
+  ctx.fillRect(70 + ropeShiftX, ringTop + 4, 820 - ropeShiftX * 0.5, 16);
+  ctx.fillRect(70 + ropeShiftX, ringTop + 23, 820 - ropeShiftX * 0.5, 19);
+  ctx.fillRect(70 + ropeShiftX, ringTop + 45, 820 - ropeShiftX * 0.5, 18);
 
   ctx.fillStyle = "#d8fb62";
-  ctx.fillRect(70, ringTop - 7, 11, 86);
+  ctx.fillRect(70 + ropeShiftX, ringTop - 7, 11, 86);
   ctx.fillStyle = "#ff5d52";
-  ctx.fillRect(879, ringTop - 7, 11, 86);
+  ctx.fillRect(879 + ropeShiftX * 0.5, ringTop - 7, 11, 86);
 
   const playerPose = state.fighterPose === 1 ? 1 : state.blockUntil > now ? 2 : 0;
   let opponentPose = 0;
@@ -505,6 +507,15 @@ function drawArena(now) {
     ctx.textAlign = "center";
     ctx.fillText(state.lastResult, width / 2, 82);
     ctx.globalAlpha = 1;
+  }
+
+  if (state.phase === GAME_STATES.PLAYING && state.level === 2 && now >= state.countdownUntil) {
+    const remaining = Math.max(0, ROUND_LENGTH - state.elapsed);
+    if (remaining <= 10_000) {
+      const pressure = 0.06 + Math.sin(now / 120) * 0.04;
+      ctx.fillStyle = `rgba(255, 93, 82, ${pressure})`;
+      ctx.fillRect(0, 0, width, height);
+    }
   }
 
   if (state.phase === GAME_STATES.PLAYING && now < state.countdownUntil) {
@@ -569,6 +580,7 @@ function openChooseLevel() {
 
 startButton.addEventListener("click", () => startRound(1));
 if (startScreenButton) startScreenButton.addEventListener("click", () => startRound(1));
+if (startLevel2Button) startLevel2Button.addEventListener("click", () => startRound(2));
 if (nextLevelButton) nextLevelButton.addEventListener("click", () => startRound(Math.min(2, state.level + 1)));
 if (rematchButton) rematchButton.addEventListener("click", () => startRound(state.level));
 if (chooseLevelButton) chooseLevelButton.addEventListener("click", openChooseLevel);
