@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Step into the ring and test your reflexes in a fast-paced boxing timing challenge."
+    />
+    <meta name="theme-color" content="#10110f" />
+    <title>Boxing Timing — Read the punch. Own the moment.</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="src/main.js" defer></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Boxing Timing home">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span></span>
+          <span>RING<span class="brand-light">TIME</span></span>
+        </a>
+        <div class="topbar-note"><span class="live-dot"></span> THE FIGHT IS IN YOUR HANDS</div>
+        <a class="topbar-link" href="#how-to-play">HOW TO PLAY <span aria-hidden="true">↗</span></a>
+      </header>
+
+      <section class="intro" aria-labelledby="game-title">
+        <div class="eyebrow"><span>01</span> REFLEX TRAINING / ROUND 01</div>
+        <h1 id="game-title">READ THE PUNCH.<br /><span>OWN THE MOMENT.</span></h1>
+        <p>Hold your nerve. Find the opening. Land your counter at exactly the right time.</p>
+      </section>
+
+      <section class="game-layout" aria-label="Boxing timing game">
+        <div class="arena-column">
+          <div class="arena-frame">
+            <div class="arena-topline">
+              <div class="round-label"><span class="round-dot"></span> SPARRING SESSION</div>
+              <div class="round-clock" aria-label="Round time remaining">
+                <span class="clock-icon" aria-hidden="true">◷</span>
+                <span id="timer">00:45</span>
+              </div>
+            </div>
+            <canvas
+              id="arena"
+              width="960"
+              height="440"
+              aria-label="Boxing ring animation. Press Space or tap the punch button to counter."
+            ></canvas>
+            <div class="arena-caption">
+              <span><span class="caption-dot"></span> YOU</span>
+              <span id="fight-status" aria-live="polite">READY WHEN YOU ARE</span>
+              <span>OPPONENT <span class="opponent-dot"></span></span>
+            </div>
+            <div class="timing-area" id="timing-area" aria-label="Punch timing meter">
+              <div class="timing-head">
+                <span id="timing-label">WAIT FOR THE CUE</span>
+                <span class="timing-hint">HIT THE GREEN</span>
+              </div>
+              <div class="timing-track" id="timing-track">
+                <div class="timing-zone" aria-hidden="true"></div>
+                <div class="timing-marker" id="timing-marker" aria-hidden="true"></div>
+              </div>
+              <div class="timing-scale" aria-hidden="true"><span>EARLY</span><span>PERFECT</span><span>LATE</span></div>
+            </div>
+            <div class="arena-actions">
+              <button class="punch-button" id="punch-button" type="button" disabled>
+                <span class="punch-icon" aria-hidden="true">✳</span>
+                <span>PUNCH</span>
+                <kbd>SPACE</kbd>
+              </button>
+              <button class="start-button" id="start-button" type="button">
+                <span>START SPARRING</span><span aria-hidden="true">→</span>
+              </button>
+            </div>
+            <div class="arena-footer">
+              <span>45 SECOND ROUND</span>
+              <span class="footer-divider"></span>
+              <span>NO EQUIPMENT NEEDED</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="score-column" aria-label="Round statistics">
+          <div class="score-heading">
+            <span class="eyebrow">YOUR CORNER</span>
+            <span class="corner-badge">● LIVE</span>
+          </div>
+          <div class="score-card main-score">
+            <span class="card-label">TOTAL SCORE</span>
+            <div class="score-number" id="score">0000</div>
+            <div class="score-foot"><span>POINTS</span><span id="round-number">ROUND 01</span></div>
+          </div>
+          <div class="stat-grid">
+            <div class="score-card stat-card">
+              <span class="card-label">ACCURACY</span>
+              <strong id="accuracy">—<small>%</small></strong>
+            </div>
+            <div class="score-card stat-card">
+              <span class="card-label">BEST STREAK</span>
+              <strong id="best-streak">0<small>×</small></strong>
+            </div>
+          </div>
+          <div class="coach-card">
+            <div class="coach-title"><span class="coach-spark">✳</span> CORNER TIP</div>
+            <p id="coach-tip">Stay loose. Watch their shoulders — the punch is coming.</p>
+            <div class="coach-rule"></div>
+            <div class="last-hit">
+              <span>LAST COUNTER</span>
+              <strong id="last-hit">—</strong>
+            </div>
+          </div>
+          <div class="personal-best"><span class="trophy" aria-hidden="true">♛</span><span>PERSONAL BEST</span><strong id="personal-best">0000</strong></div>
+        </aside>
+      </section>
+
+      <section class="how-to-play" id="how-to-play">
+        <div class="how-heading"><span class="eyebrow">THE BASICS</span><span class="how-line"></span></div>
+        <div class="steps">
+          <article class="step">
+            <span class="step-number">01</span>
+            <div><h2>WATCH CLOSE</h2><p>Your opponent will telegraph every punch. Stay focused and watch the timing bar.</p></div>
+          </article>
+          <article class="step">
+            <span class="step-number">02</span>
+            <div><h2>TRUST YOUR TIMING</h2><p>Press <kbd>SPACE</kbd> or tap <strong>PUNCH</strong> when the marker reaches the green zone.</p></div>
+          </article>
+          <article class="step">
+            <span class="step-number">03</span>
+            <div><h2>BUILD YOUR STREAK</h2><p>Perfect counters earn more points. Stay consistent and make every second count.</p></div>
+          </article>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <span>RINGTIME <span class="footer-year">· A REFLEX TRAINER</span></span>
+        <span>BUILT FOR THE LOVE OF THE FIGHT <span class="footer-heart">♥</span></span>
+      </footer>
+    </main>
+
+    <div class="result-overlay" id="result-overlay" hidden>
+      <div class="result-card" role="dialog" aria-modal="true" aria-labelledby="result-title">
+        <span class="eyebrow">ROUND COMPLETE</span>
+        <h2 id="result-title">GOOD WORK.</h2>
+        <p id="result-summary">You showed up and went the distance.</p>
+        <div class="result-stats">
+          <div><span>FINAL SCORE</span><strong id="final-score">0000</strong></div>
+          <div><span>ACCURACY</span><strong id="final-accuracy">—%</strong></div>
+        </div>
+        <button class="start-button" id="again-button" type="button"><span>GO AGAIN</span><span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </body>
+</html>
