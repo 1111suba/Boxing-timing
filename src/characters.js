@@ -182,11 +182,22 @@ function drawOpponent(ctx, x, y, scale, pose, now) {
 
   // Telegraph glow ring during preparation phase
   if (isPrep) {
-    ctx.strokeStyle = "rgba(255, 93, 82, 0.55)";
+    ctx.strokeStyle = "rgba(255, 93, 82, 0.7)";
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(leadHandX, leadHandY, 20 + Math.sin(now / 80) * 3, 0, Math.PI * 2);
+    ctx.arc(leadHandX, leadHandY, 20 + Math.sin(now / 70) * 3, 0, Math.PI * 2);
     ctx.stroke();
+
+    // Clear "!" warning badge above opponent's head
+    const badgeY = -164 + Math.sin(now / 90) * 2;
+    ctx.fillStyle = "#ff5d52";
+    ctx.beginPath();
+    ctx.roundRect(-14, badgeY - 14, 28, 26, 6);
+    ctx.fill();
+    ctx.fillStyle = "#10110f";
+    ctx.font = "800 18px 'Barlow Condensed', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("!", 0, badgeY + 5);
   }
 
   // Gloves (red with subtle highlight)

@@ -54,6 +54,7 @@ const state = {
   feedbackUntil: 0,
   fighterPose: 0,
   blockUntil: 0,
+  counterWindowUntil: 0,
   previousFrame: 0,
   elapsed: 0,
 };
@@ -101,6 +102,7 @@ function startRound() {
   state.feedbackUntil = 0;
   state.fighterPose = 0;
   state.blockUntil = 0;
+  state.counterWindowUntil = 0;
   state.previousFrame = state.startedAt;
   state.elapsed = 0;
   if (startOverlay) startOverlay.hidden = true;
@@ -200,33 +202,65 @@ function resolvePunch(now) {
 }
 
 function registerPunch() {
-  if (state.phase !== GAME_STATES.PLAYING || !state.punchActive) return;
-  resolvePunch(performance.now());
+  if (state.phase !== GAME_STATES.PLAYING) return;
+  const now = performance.now();
+  if (now <= state.counterWindowUntil) {
+    state.counterWindowUntil = 0;
+    state.attempts += 1;
+    state.hits += 1;
+    state.streak += 1;
+    state.bestStreak = Math.max(state.bestStreak, state.streak);
+    const points = 100 + Math.min(state.streak - 1, 10) * 10;
+    state.score += points;
+    state.nextPunchAt = now + PUNCH_COOLDOWN;
+    state.lastResult = "COUNTER!";
+    state.fighterPose = 1;
+    state.feedbackUntil = now + 650;
+    timingMarker.classList.add("is-idle");
+    timingLabel.textContent = "COUNTER LANDED";
+    timingLabel.classList.remove("is-ready");
+    lastHitDisplay.textContent = `COUNTER +${points}`;
+    coachTip.textContent = "Clean block and counter. Keep that rhythm!";
+    setStatus("COUNTER!");
+    updateScoreboard();
+  } else {
+    state.lastResult = "BLOCK FIRST";
+    state.feedbackUntil = now + 450;
+    setStatus("BLOCK FIRST [B]");
+  }
 }
 
 function registerBlock() {
   if (state.phase !== GAME_STATES.PLAYING) return;
   const now = performance.now();
-  state.blockUntil = now + 500;
+  state.blockUntil = now + 450;
   state.fighterPose = 2;
   if (state.punchActive) {
-    state.attempts += 1;
-    state.hits += 1;
-    state.streak += 1;
-    state.bestStreak = Math.max(state.bestStreak, state.streak);
-    state.score += 25;
-    state.punchActive = false;
-    state.nextPunchAt = now + PUNCH_COOLDOWN;
-    state.lastResult = "BLOCKED";
-    state.feedbackUntil = now + 550;
-    timingMarker.classList.add("is-idle");
-    timingLabel.textContent = "BLOCKED — RESET";
-    timingLabel.classList.remove("is-ready");
-    lastHitDisplay.textContent = "BLOCKED +25";
-    coachTip.textContent = "Solid guard. Watch for a counter opening next.";
-    setStatus("BLOCKED");
-    updateScoreboard();
+    const distance = Math.abs(now - state.targetAt);
+    if (distance <= GOOD_WINDOW + 180) {
+      state.attempts += 1;
+      state.hits += 1;
+      state.streak += 1;
+      state.bestStreak = Math.max(state.bestStreak, state.streak);
+      state.score += 25;
+      state.punchActive = false;
+      state.counterWindowUntil = now + 900;
+      state.lastResult = "BLOCKED!";
+      state.feedbackUntil = now + 900;
+      timingMarker.classList.add("is-idle");
+      timingLabel.textContent = "COUNTER NOW [SPACE]";
+      timingLabel.classList.add("is-ready");
+      lastHitDisplay.textContent = "BLOCKED +25";
+      coachTip.textContent = "Opening created! Press SPACE to counter before they recover.";
+      setStatus("BLOCKED — COUNTER!");
+      updateScoreboard();
+    } else {
+      state.lastResult = "TOO EARLY";
+      state.feedbackUntil = now + 450;
+      setStatus("HOLD — WAIT FOR STRIKE");
+    }
   } else {
+    state.lastResult = "GUARD UP";
     state.feedbackUntil = now + 350;
     setStatus("GUARD UP");
   }
@@ -244,7 +278,15 @@ function updateGame(now) {
     return;
   }
 
-  if (!state.punchActive && now >= state.nextPunchAt) {
+  if (state.counterWindowUntil && now > state.counterWindowUntil) {
+    state.counterWindowUntil = 0;
+    state.nextPunchAt = now + PUNCH_COOLDOWN;
+    timingLabel.textContent = "WINDOW CLOSED";
+    timingLabel.classList.remove("is-ready");
+    setStatus("WATCH FOR NEXT ATTACK");
+  }
+
+  if (!state.punchActive && !state.counterWindowUntil && now >= state.nextPunchAt) {
     state.punchActive = true;
     state.targetAt = now + PUNCH_TRAVEL * 0.72;
     state.feedbackUntil = 0;
@@ -363,8 +405,24 @@ function drawArena(now) {
   if (state.punchActive) {
     const progress = Math.min(1, Math.max(0, (now - (state.targetAt - PUNCH_TRAVEL * 0.72)) / PUNCH_TRAVEL));
     opponentPose = progress < 0.62 ? 1 : progress < 0.85 ? 2 : 3;
-  } else if (state.feedbackUntil > now) {
+  } else if (state.counterWindowUntil > now || state.feedbackUntil > now) {
     opponentPose = 3;
+  }
+  if (state.counterWindowUntil > now) {
+    ctx.fillStyle = "rgba(216, 251, 98, 0.1)";
+    ctx.fillRect(0, 0, width * 0.5, height);
+    ctx.fillStyle = "#d8fb62";
+    ctx.font = "800 14px 'Barlow Condensed', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("OPEN! PRESS [SPACE] TO COUNTER", width / 2, 52);
+  } else if (opponentPose === 1) {
+    const pulse = 0.08 + Math.sin(now / 75) * 0.04;
+    ctx.fillStyle = `rgba(255, 93, 82, ${pulse})`;
+    ctx.fillRect(width * 0.5, 0, width * 0.5, height);
+    ctx.fillStyle = "#ff786e";
+    ctx.font = "800 13px 'Barlow Condensed', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("INCOMING · [B] BLOCK / [SPACE] COUNTER", width / 2, 52);
   }
   drawPlayer(ctx, 365, 398, 1.12, playerPose, now);
   drawOpponent(ctx, 610, 397, 1.1, opponentPose, now);
