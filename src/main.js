@@ -23,7 +23,7 @@ const startLevel2Button = document.querySelector("#start-level2-button");
 const transitionOverlay = document.querySelector("#transition-overlay");
 const resultOverlay = document.querySelector("#result-overlay");
 
-const ROUND_LENGTH = 45_000;
+const ROUND_LENGTH = 105_000;
 const PUNCH_TRAVEL = 1_200;
 const PUNCH_COOLDOWN = 1_050;
 const PERFECT_WINDOW = 75;
@@ -103,7 +103,7 @@ function getPunchTravel() {
 }
 
 function getPunchCooldown() {
-  return state.level === 2 ? 850 : PUNCH_COOLDOWN;
+  return state.level === 2 ? 480 : PUNCH_COOLDOWN;
 }
 
 function getBlockWindow() {
@@ -153,7 +153,7 @@ function startRound(level = state.level) {
   timingMarker.classList.add("is-idle");
   lastHitDisplay.textContent = "—";
   coachTip.textContent = "Breathe. Watch for the first opening.";
-  timerDisplay.textContent = "00:45";
+  timerDisplay.textContent = "01:45";
   updateScoreboard();
 }
 
@@ -357,8 +357,10 @@ function updateGame(now) {
   }
   state.elapsed = now - state.countdownUntil;
   const remaining = Math.max(0, ROUND_LENGTH - state.elapsed);
-  const seconds = Math.ceil(remaining / 1000);
-  timerDisplay.textContent = `00:${String(seconds).padStart(2, "0")}`;
+  const totalSeconds = Math.ceil(remaining / 1000);
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  timerDisplay.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 
   if (remaining <= 0) {
     showResult(now);
@@ -427,27 +429,15 @@ function drawArena(now) {
   const width = canvas.width;
   const height = canvas.height;
   const background = ctx.createLinearGradient(0, 0, 0, height);
-  if (state.level === 1) {
-    background.addColorStop(0, "#0b1a2e");
-    background.addColorStop(.55, "#0d2238");
-    background.addColorStop(1, "#07121e");
-  } else {
-    background.addColorStop(0, "#2a0e0a");
-    background.addColorStop(.52, "#3b170b");
-    background.addColorStop(1, "#180805");
-  }
+  background.addColorStop(0, "#102a43");
+  background.addColorStop(.55, "#173a5e");
+  background.addColorStop(1, "#0b1e30");
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, width, height);
 
   const spot = ctx.createRadialGradient(width * .5, 110, 8, width * .5, 165, 500);
-  if (state.level === 2) {
-    spot.addColorStop(0, "rgba(255,112,48,.22)");
-    spot.addColorStop(0.55, "rgba(180,38,24,.10)");
-    spot.addColorStop(1, "rgba(180,38,24,0)");
-  } else {
-    spot.addColorStop(0, "rgba(110,180,255,.16)");
-    spot.addColorStop(1, "rgba(110,180,255,0)");
-  }
+  spot.addColorStop(0, "rgba(130,200,255,.20)");
+  spot.addColorStop(1, "rgba(130,200,255,0)");
   ctx.fillStyle = spot;
   ctx.fillRect(0, 0, width, height);
 

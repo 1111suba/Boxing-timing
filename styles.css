@@ -23,8 +23,8 @@ body {
   margin: 0;
   color: var(--paper);
   background:
-    radial-gradient(ellipse at 48% 25%, rgba(69, 74, 51, 0.12), transparent 48%),
-    var(--ink);
+    radial-gradient(ellipse at 50% 20%, rgba(56, 130, 198, 0.22), transparent 55%),
+    #0e2236;
 }
 
 button, a { font: inherit; }
