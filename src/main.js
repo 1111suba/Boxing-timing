@@ -54,6 +54,7 @@ const state = {
   score: 0,
   attempts: 0,
   hits: 0,
+  perfectHits: 0,
   streak: 0,
   bestStreak: 0,
   lastResult: "",
@@ -122,6 +123,7 @@ function startRound(level = state.level) {
   state.score = 0;
   state.attempts = 0;
   state.hits = 0;
+  state.perfectHits = 0;
   state.streak = 0;
   state.bestStreak = 0;
   state.lastResult = "";
@@ -167,6 +169,10 @@ function showResult(now) {
   if (title) title.textContent = didWin ? "YOU WIN." : "KNOCKED OUT.";
   document.querySelector("#final-score").textContent = formatScore(state.score);
   document.querySelector("#final-accuracy").textContent = `${accuracy}%`;
+  const finalPerfect = document.querySelector("#final-perfect");
+  const finalCombo = document.querySelector("#final-combo");
+  if (finalPerfect) finalPerfect.textContent = String(state.perfectHits);
+  if (finalCombo) finalCombo.textContent = `${state.bestStreak}×`;
   document.querySelector("#result-summary").textContent = didWin
     ? state.score > personalBest
       ? "New personal best. You owned that round."
@@ -273,6 +279,7 @@ function registerPunch() {
     state.counterWindowUntil = 0;
     state.attempts += 1;
     state.hits += 1;
+    state.perfectHits += 1;
     state.streak += 1;
     state.bestStreak = Math.max(state.bestStreak, state.streak);
     const points = 100 + Math.min(state.streak - 1, 10) * 10;
