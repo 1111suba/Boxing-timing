@@ -59,6 +59,7 @@ const state = {
   fighterPose: 0,
   blockUntil: 0,
   counterWindowUntil: 0,
+  countdownUntil: 0,
   impacts: [],
   previousFrame: 0,
   elapsed: 0,
@@ -100,11 +101,20 @@ function getPunchCooldown() {
   return state.level === 2 ? 850 : PUNCH_COOLDOWN;
 }
 
+function getBlockWindow() {
+  return state.level === 2 ? GOOD_WINDOW + 120 : GOOD_WINDOW + 260;
+}
+
+function getCounterWindow() {
+  return state.level === 2 ? 750 : 1_100;
+}
+
 function startRound(level = state.level) {
   state.level = level;
   state.phase = GAME_STATES.PLAYING;
   state.startedAt = performance.now();
-  state.nextPunchAt = state.startedAt + 1_350;
+  state.countdownUntil = state.startedAt + 3_000;
+  state.nextPunchAt = state.countdownUntil + 900;
   state.targetAt = 0;
   state.punchActive = false;
   state.score = 0;
@@ -289,16 +299,16 @@ function registerBlock() {
   state.fighterPose = 2;
   if (state.punchActive) {
     const distance = Math.abs(now - state.targetAt);
-    if (distance <= GOOD_WINDOW + 180) {
+    if (distance <= getBlockWindow()) {
       state.attempts += 1;
       state.hits += 1;
       state.streak += 1;
       state.bestStreak = Math.max(state.bestStreak, state.streak);
       state.score += 25;
       state.punchActive = false;
-      state.counterWindowUntil = now + 900;
+      state.counterWindowUntil = now + getCounterWindow();
       state.lastResult = "BLOCKED!";
-      state.feedbackUntil = now + 900;
+      state.feedbackUntil = now + getCounterWindow();
       spawnImpact(435, 285, "#eefea6");
       timingMarker.classList.add("is-idle");
       timingLabel.textContent = "COUNTER NOW [SPACE]";
@@ -321,7 +331,13 @@ function registerBlock() {
 
 function updateGame(now) {
   if (state.phase !== GAME_STATES.PLAYING) return;
-  state.elapsed = now - state.startedAt;
+  if (now < state.countdownUntil) {
+    const count = Math.ceil((state.countdownUntil - now) / 1000);
+    setStatus(`GET READY · ${count}`);
+    timingLabel.textContent = "ROUND STARTS IN " + count;
+    return;
+  }
+  state.elapsed = now - state.countdownUntil;
   const remaining = Math.max(0, ROUND_LENGTH - state.elapsed);
   const seconds = Math.ceil(remaining / 1000);
   timerDisplay.textContent = `00:${String(seconds).padStart(2, "0")}`;
@@ -489,6 +505,19 @@ function drawArena(now) {
     ctx.textAlign = "center";
     ctx.fillText(state.lastResult, width / 2, 82);
     ctx.globalAlpha = 1;
+  }
+
+  if (state.phase === GAME_STATES.PLAYING && now < state.countdownUntil) {
+    const count = Math.ceil((state.countdownUntil - now) / 1000);
+    ctx.fillStyle = "rgba(11, 12, 10, 0.35)";
+    ctx.fillRect(0, 0, width, height);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#d8fb62";
+    ctx.font = "800 88px 'Barlow Condensed', sans-serif";
+    ctx.fillText(String(count), width / 2, height / 2 + 24);
+    ctx.fillStyle = "#f1f2e9";
+    ctx.font = "700 14px 'Barlow Condensed', sans-serif";
+    ctx.fillText(`LEVEL 0${state.level} · GET READY`, width / 2, height / 2 - 48);
   }
 
   if (state.phase === GAME_STATES.START) {
