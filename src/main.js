@@ -20,6 +20,7 @@ const coachTip = document.querySelector("#coach-tip");
 const startOverlay = document.querySelector("#start-overlay");
 const startScreenButton = document.querySelector("#start-screen-button");
 const startLevel2Button = document.querySelector("#start-level2-button");
+const transitionOverlay = document.querySelector("#transition-overlay");
 const resultOverlay = document.querySelector("#result-overlay");
 
 const ROUND_LENGTH = 45_000;
@@ -578,10 +579,24 @@ function openChooseLevel() {
   setStatus("CHOOSE LEVEL");
 }
 
+function goToNextLevel() {
+  const next = Math.min(2, state.level + 1);
+  if (state.level === 1 && next === 2 && transitionOverlay) {
+    resultOverlay.hidden = true;
+    transitionOverlay.hidden = false;
+    setTimeout(() => {
+      transitionOverlay.hidden = true;
+      startRound(2);
+    }, 1500);
+  } else {
+    startRound(next);
+  }
+}
+
 startButton.addEventListener("click", () => startRound(1));
 if (startScreenButton) startScreenButton.addEventListener("click", () => startRound(1));
 if (startLevel2Button) startLevel2Button.addEventListener("click", () => startRound(2));
-if (nextLevelButton) nextLevelButton.addEventListener("click", () => startRound(Math.min(2, state.level + 1)));
+if (nextLevelButton) nextLevelButton.addEventListener("click", goToNextLevel);
 if (rematchButton) rematchButton.addEventListener("click", () => startRound(state.level));
 if (chooseLevelButton) chooseLevelButton.addEventListener("click", openChooseLevel);
 if (blockButton) blockButton.addEventListener("click", registerBlock);
